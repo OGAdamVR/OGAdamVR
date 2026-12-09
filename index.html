@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OGAdamVR</title>
+    <title>OG Adam VR</title>
     <style>
         * {
             box-sizing: border-box;
         }
 
         body {
-            background: radial-gradient(circle at 50% 20%, #1a1504 0%, #090804 55%, #000000 100%);
+            background: radial-gradient(circle at 50% 25%, #171203 0%, #070602 60%, #000000 100%);
             background-attachment: fixed;
             color: #fef9c3;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -22,7 +22,7 @@
             overflow-x: hidden;
         }
 
-        /* Background Canvas (Lightning + Shooting Stars + Cursor Trail + Click Pulse) */
+        /* Background Canvas (Yellow Lightning + Starfield + Shooting Stars + Cursor Trail + Click Pulse) */
         #fx-canvas {
             position: fixed;
             top: 0;
@@ -37,8 +37,8 @@
         #enter-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(3, 3, 2, 0.86);
-            backdrop-filter: blur(4px);
+            background: rgba(2, 2, 1, 0.84);
+            backdrop-filter: blur(3px);
             z-index: 9999;
             display: flex;
             align-items: center;
@@ -55,13 +55,13 @@
             padding: 14px 44px;
             border-radius: 999px;
             border: 2px solid #facc15;
-            background: rgba(20, 17, 6, 0.75);
+            background: rgba(18, 15, 5, 0.72);
             color: #facc15;
             font-size: 20px;
             font-weight: 800;
             letter-spacing: 3px;
             text-transform: uppercase;
-            box-shadow: 0 0 18px rgba(250, 204, 21, 0.45), inset 0 0 12px rgba(250, 204, 21, 0.25);
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.4), inset 0 0 12px rgba(250, 204, 21, 0.22);
             user-select: none;
             transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
         }
@@ -78,6 +78,28 @@
             35%  { transform: scale(1.22); opacity: 1; }
             65%  { transform: scale(0.86); opacity: 0.9; }
             100% { transform: scale(1.35); opacity: 0; }
+        }
+
+        /* Top Right Credits Pill */
+        .top-right-credits {
+            position: fixed;
+            top: 16px;
+            right: 20px;
+            z-index: 40;
+            background: rgba(18, 15, 5, 0.88);
+            color: #facc15;
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .top-right-credits:hover {
+            transform: translateY(-2px);
+            background: rgba(250, 204, 21, 0.16);
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
         }
 
         /* Main Container */
@@ -98,7 +120,7 @@
             gap: 10px;
             margin-top: 10px;
         }
-        .pill-btn, .pill-link {
+        .pill-link {
             background: rgba(20, 17, 6, 0.85);
             color: #facc15;
             border: 1px solid rgba(250, 204, 21, 0.45);
@@ -113,16 +135,16 @@
             gap: 6px;
             transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
         }
-        .pill-btn:hover, .pill-link:hover {
+        .pill-link:hover {
             transform: translateY(-2px);
             background: rgba(250, 204, 21, 0.16);
             box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
         }
 
-        /* Bottom Corner Music Control with Hover Volume Slider */
-        .bottom-music-wrap {
+        /* Top-Left Music Control with Hover Volume Slider */
+        .top-left-music-wrap {
             position: fixed;
-            bottom: 18px;
+            top: 16px;
             left: 20px;
             z-index: 50;
             display: inline-flex;
@@ -131,11 +153,11 @@
             background: rgba(18, 15, 6, 0.9);
             border: 1px solid rgba(250, 204, 21, 0.45);
             border-radius: 999px;
-            padding: 7px 14px;
+            padding: 6px 14px;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
-        .bottom-music-wrap:hover {
+        .top-left-music-wrap:hover {
             border-color: #facc15;
             box-shadow: 0 0 16px rgba(250, 204, 21, 0.35);
         }
@@ -156,8 +178,8 @@
             align-items: center;
             transition: width 0.25s ease, opacity 0.25s ease;
         }
-        .bottom-music-wrap:hover .hover-volume,
-        .bottom-music-wrap:focus-within .hover-volume {
+        .top-left-music-wrap:hover .hover-volume,
+        .top-left-music-wrap:focus-within .hover-volume {
             width: 86px;
             opacity: 1;
         }
@@ -169,7 +191,7 @@
 
         /* Profile Header */
         .profile-container {
-            margin-top: 28px;
+            margin-top: 34px;
         }
         .profile-img {
             width: 116px;
@@ -295,19 +317,22 @@
         <div id="enter-pill" class="enter-pill">CLICK TO ENTER</div>
     </div>
 
-    <!-- FX CANVAS (Yellow Lightning, Shooting Stars, Dotted Cursor Trail, Click Pulse) -->
-    <canvas id="fx-canvas"></canvas>
-
-    <!-- BACKGROUND AUDIO -->
-    <audio id="bg-audio" src="audio.mp3" loop></audio>
-
-    <!-- BOTTOM CORNER MUSIC CONTROL + HOVER VOLUME -->
-    <div class="bottom-music-wrap">
+    <!-- TOP LEFT MUSIC CONTROL + HOVER VOLUME -->
+    <div class="top-left-music-wrap">
         <button id="music-btn" class="music-toggle-btn" onclick="toggleMusic()">music off</button>
         <div class="hover-volume">
             <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.7" oninput="setVolume(this.value)" title="Volume">
         </div>
     </div>
+
+    <!-- TOP RIGHT CREDITS BUTTON -->
+    <button class="top-right-credits" onclick="openPage('credits')">credits</button>
+
+    <!-- FX CANVAS (Yellow Lightning + Starfield + Shooting Stars + Dotted Cursor Trail + Click Pulse) -->
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- BACKGROUND AUDIO -->
+    <audio id="bg-audio" src="audio.mp3" loop></audio>
 
     <div class="main-content">
         <!-- TOP CONTROLS: YouTube + Views, Info -> GitHub -->
@@ -316,7 +341,7 @@
                 YouTube • <span id="yt-views">1,531 views</span>
             </a>
 
-            <a id="info-link" href="https://github.com/OG Adam VR" target="_blank" class="pill-link">
+            <a id="info-link" href="https://github.com/OGAdamVR" target="_blank" class="pill-link">
                 info
             </a>
         </div>
@@ -356,11 +381,6 @@
                 <h3>Discords</h3>
                 <p>Community and modding Discord servers</p>
             </div>
-
-            <div class="card" onclick="openPage('credits')">
-                <h3>Credits</h3>
-                <p>Site developers and contributors</p>
-            </div>
         </div>
 
         <!-- SUB PAGE: GAMES -->
@@ -399,7 +419,7 @@
             </div>
             <div class="card info-card">
                 <h3>Visual FX</h3>
-                <p>Yellow lightning, shooting stars, and dotted cursor trail active</p>
+                <p>Yellow lightning, stars, shooting stars, and dotted cursor trail active</p>
             </div>
         </div>
 
@@ -628,19 +648,33 @@
             });
         });
 
-        // --- CANVAS FX: YELLOW LIGHTNING + SHOOTING STARS + DOTTED TRAIL + CLICK PULSE ---
+        // --- CANVAS FX: YELLOW LIGHTNING + STARS + SHOOTING STARS + DOTTED TRAIL + CLICK PULSE ---
         const canvas = document.getElementById("fx-canvas");
         const ctx = canvas.getContext("2d");
+
+        let bgStars = [];
+        function initBgStars() {
+            const count = Math.min(110, Math.floor((window.innerWidth * window.innerHeight) / 14000));
+            bgStars = Array.from({ length: count }, () => ({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                r: 0.7 + Math.random() * 1.4,
+                baseAlpha: 0.2 + Math.random() * 0.55,
+                phase: Math.random() * Math.PI * 2,
+                speed: 0.015 + Math.random() * 0.025
+            }));
+        }
 
         function resizeFx() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
+            initBgStars();
         }
         window.addEventListener("resize", resizeFx);
         resizeFx();
 
         const bolts = [];
-        const stars = [];
+        const shootingStars = [];
         const trailDots = [];
         const clickPulses = [];
 
@@ -662,7 +696,7 @@
         }
 
         function spawnShootingStar() {
-            stars.push({
+            shootingStars.push({
                 x: Math.random() * canvas.width * 0.8,
                 y: Math.random() * canvas.height * 0.45,
                 vx: 6 + Math.random() * 6,
@@ -687,6 +721,17 @@
         function renderFx() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+            // Subtle twinkling background stars
+            ctx.shadowBlur = 0;
+            for (const st of bgStars) {
+                st.phase += st.speed;
+                const a = st.baseAlpha * (0.6 + 0.4 * Math.sin(st.phase));
+                ctx.beginPath();
+                ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(254, 240, 138, ${a.toFixed(3)})`;
+                ctx.fill();
+            }
+
             if (Math.random() < 0.022) spawnLightning();
             if (Math.random() < 0.015) spawnShootingStar();
 
@@ -710,8 +755,8 @@
             // Shooting stars
             ctx.shadowBlur = 8;
             ctx.shadowColor = "#fde047";
-            for (let i = stars.length - 1; i >= 0; i--) {
-                const st = stars[i];
+            for (let i = shootingStars.length - 1; i >= 0; i--) {
+                const st = shootingStars[i];
                 ctx.beginPath();
                 ctx.strokeStyle = `rgba(254, 240, 138, ${st.alpha})`;
                 ctx.lineWidth = 2;
@@ -723,7 +768,7 @@
                 st.y += st.vy;
                 st.alpha -= 0.02;
                 if (st.alpha <= 0 || st.x > canvas.width || st.y > canvas.height) {
-                    stars.splice(i, 1);
+                    shootingStars.splice(i, 1);
                 }
             }
 
