@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OGAdamVR</title>
+    <title>OG</title>
     <style>
         * {
             box-sizing: border-box;
         }
+
         body {
-            /* Middle blue fading to black on the left and right sides */
-            background: linear-gradient(to right, #000000 0%, #020c1b 25%, #0a2d52 50%, #020c1b 75%, #000000 100%);
+            background: radial-gradient(circle at 50% 20%, #1a1504 0%, #090804 55%, #000000 100%);
             background-attachment: fixed;
-            color: #e0f2fe;
+            color: #fef9c3;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             text-align: center;
             padding: 20px;
@@ -22,43 +22,8 @@
             overflow-x: hidden;
         }
 
-        /* Click to Enter Overlay */
-        #enter-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-color: rgba(3, 7, 18, 0.96);
-            backdrop-filter: blur(12px);
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: opacity 0.6s ease, visibility 0.6s ease;
-        }
-        #enter-overlay.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-        .enter-box h2 {
-            font-size: 36px;
-            color: #ffffff;
-            margin: 0;
-            text-shadow: 0 0 20px #00a2ff, 0 0 30px rgba(0, 162, 255, 0.6);
-            font-weight: 800;
-            letter-spacing: 2px;
-            animation: pulse 1.5s infinite ease-in-out;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.6; transform: scale(0.97); }
-        }
-
-        /* Lightning Canvas Overlay */
-        #lightning-canvas {
+        /* Background Canvas (Lightning + Shooting Stars + Cursor Trail + Click Pulse) */
+        #fx-canvas {
             position: fixed;
             top: 0;
             left: 0;
@@ -68,113 +33,193 @@
             z-index: 0;
         }
 
+        /* Click to Enter Overlay (Slightly transparent background, no circle) */
+        #enter-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 3, 0.72);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+        #enter-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .enter-label {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: #facc15;
+            text-transform: uppercase;
+            text-shadow: 0 0 18px rgba(250, 204, 21, 0.75);
+            user-select: none;
+        }
+        .enter-label.pulse-enter {
+            animation: enterOutInOut 0.55s ease forwards;
+        }
+        @keyframes enterOutInOut {
+            0%   { transform: scale(1); opacity: 1; }
+            35%  { transform: scale(1.22); opacity: 1; }
+            65%  { transform: scale(0.86); opacity: 0.9; }
+            100% { transform: scale(1.35); opacity: 0; }
+        }
+
+        /* Main Container */
         .main-content {
             position: relative;
             z-index: 1;
-        }
-        
-        /* Top Corner Credits - Larger & Blue */
-        .credits {
-            position: absolute;
-            top: 15px;
-            right: 20px;
-            font-size: 20px;
-            font-weight: bold;
-            color: #38bdf8;
-            font-style: italic;
-            letter-spacing: 0.5px;
-            text-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+            max-width: 540px;
+            margin: 0 auto;
         }
 
-        /* Profile & Header */
+        /* Top Bar: YouTube, Audio + Volume, Info */
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .pill-btn, .pill-link {
+            background: rgba(20, 17, 6, 0.85);
+            color: #facc15;
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .pill-btn:hover, .pill-link:hover {
+            transform: translateY(-2px);
+            background: rgba(250, 204, 21, 0.16);
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+        }
+        .volume-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(20, 17, 6, 0.85);
+            border: 1px solid rgba(250, 204, 21, 0.35);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #fde047;
+        }
+        .volume-wrap input[type="range"] {
+            width: 75px;
+            accent-color: #facc15;
+            cursor: pointer;
+        }
+
+        /* Profile Header */
         .profile-container {
-            margin-top: 50px;
+            margin-top: 28px;
         }
         .profile-img {
-            width: 130px;
-            height: 130px;
+            width: 116px;
+            height: 116px;
             border-radius: 50%;
-            border: 3px solid #00a2ff;
-            box-shadow: 0 0 20px #00a2ff, 0 0 40px rgba(0, 162, 255, 0.4);
+            border: 3px solid #facc15;
+            box-shadow: 0 0 22px rgba(250, 204, 21, 0.55);
             object-fit: cover;
         }
         h1 {
-            font-size: 32px;
-            margin: 15px 0 25px 0;
-            font-weight: 800;
-            letter-spacing: 1px;
-            color: #ffffff;
-            text-shadow: 0 0 12px rgba(0, 162, 255, 0.7);
-            min-height: 40px;
+            font-size: 36px;
+            margin: 14px 0 6px 0;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #fef08a;
+            text-shadow: 0 0 14px rgba(250, 204, 21, 0.65);
+            min-height: 44px;
         }
-
-        /* Typewriter Cursor */
         .cursor {
             display: inline-block;
-            color: #00a2ff;
-            font-weight: 300;
+            color: #facc15;
             margin-left: 2px;
-            animation: blink 0.7s infinite;
+            animation: blink 0.75s infinite;
         }
         @keyframes blink {
             0%, 100% { opacity: 1; }
             50% { opacity: 0; }
         }
 
-        /* Page Display Logic */
+        /* Underlined Customizable Link */
+        .custom-link {
+            display: inline-block;
+            margin-bottom: 22px;
+            color: #fde047;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            transition: color 0.2s ease, text-shadow 0.2s ease;
+        }
+        .custom-link:hover {
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(250, 204, 21, 0.8);
+        }
+
+        /* Pages */
         .page {
             display: none;
-            animation: fadeIn 0.3s ease-in-out;
+            animation: fadeIn 0.25s ease;
         }
         .page.active {
             display: block;
         }
-
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Interactive Cards */
+        /* Cards with hover lift + glow + pointer push */
         .card {
-            background-color: rgba(13, 23, 42, 0.85);
-            backdrop-filter: blur(8px);
+            background: rgba(18, 15, 6, 0.86);
+            border: 1px solid rgba(250, 204, 21, 0.25);
             border-radius: 12px;
-            padding: 16px 20px;
-            margin: 14px auto;
-            max-width: 420px;
+            padding: 15px 18px;
+            margin: 12px auto;
+            max-width: 430px;
             text-align: left;
-            border: 1px solid #1e293b;
             text-decoration: none;
             display: block;
             cursor: pointer;
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            transform: translate3d(var(--push-x, 0px), var(--push-y, 0px), 0);
+            transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
         }
         .card:hover {
-            transform: translateY(-2px);
-            border-color: #00a2ff;
-            box-shadow: 0 0 15px rgba(0, 162, 255, 0.4);
+            transform: translate3d(var(--push-x, 0px), calc(var(--push-y, 0px) - 5px), 0);
+            border-color: #facc15;
+            background: rgba(34, 28, 10, 0.94);
+            box-shadow: 0 8px 22px rgba(250, 204, 21, 0.28);
         }
-        .card h3 { 
-            color: #38bdf8; 
-            margin: 0 0 6px 0; 
-            font-size: 18px;
-            font-weight: 700;
+        .card h3 {
+            margin: 0 0 4px 0;
+            font-size: 17px;
+            color: #facc15;
         }
-        .card p { 
-            color: #94a3b8; 
-            margin: 0; 
-            font-size: 13px; 
-            line-height: 1.4;
+        .card p {
+            margin: 0;
+            font-size: 13px;
+            color: #d6d3d1;
         }
-
-        /* Direct Download Card Style Accent */
         .card.download-card h3::after {
             content: " 📥";
             font-size: 14px;
         }
-
-        /* Static Card (Non-clickable info style) */
         .card.info-card {
             cursor: default;
         }
@@ -183,170 +228,180 @@
             box-shadow: none;
         }
 
-        /* Back Button */
         .back-btn {
-            background: rgba(13, 23, 42, 0.8);
-            color: #38bdf8;
-            border: 1px solid #00a2ff;
+            background: rgba(20, 17, 6, 0.9);
+            color: #facc15;
+            border: 1px solid #facc15;
             padding: 8px 18px;
             border-radius: 8px;
-            font-weight: bold;
+            font-weight: 700;
             cursor: pointer;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             transition: background 0.2s ease, color 0.2s ease;
         }
         .back-btn:hover {
-            background: #00a2ff;
-            color: #ffffff;
-            box-shadow: 0 0 10px rgba(0, 162, 255, 0.5);
+            background: #facc15;
+            color: #090804;
         }
     </style>
 </head>
 <body>
 
     <!-- CLICK TO ENTER OVERLAY -->
-    <div id="enter-overlay" onclick="enterSite()">
-        <div class="enter-box">
-            <h2>click to enter</h2>
-        </div>
+    <div id="enter-overlay" onclick="handleEnterClick()">
+        <div id="enter-text" class="enter-label">click to enter</div>
     </div>
 
-    <!-- Lightning Canvas Background -->
-    <canvas id="lightning-canvas"></canvas>
+    <!-- FX CANVAS (Yellow Lightning, Shooting Stars, Dotted Cursor Trail, Click Pulse) -->
+    <canvas id="fx-canvas"></canvas>
 
-    <!-- Audio Element (Loads audio.mp3) -->
+    <!-- BACKGROUND AUDIO -->
     <audio id="bg-audio" src="audio.mp3" loop></audio>
 
     <div class="main-content">
-        <!-- Credit in top right corner -->
-        <div class="credits">(credits to gemini for help)</div>
+        <!-- TOP CONTROLS: YouTube + Views, Music Toggle + Volume, Info -> GitHub -->
+        <div class="top-bar">
+            <a id="yt-link" href="https://www.youtube.com/channel/UCW6W8m7ZY_u64Zy1r8krfIg" target="_blank" class="pill-link">
+                YouTube • <span id="yt-views">1,531 views</span>
+            </a>
 
-        <!-- Main Profile Image & Dynamic Typing Header -->
+            <button id="music-btn" class="pill-btn" onclick="toggleMusic()">music off</button>
+
+            <div class="volume-wrap">
+                <span>vol</span>
+                <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.7" oninput="setVolume(this.value)">
+            </div>
+
+            <a id="info-link" href="https://github.com/OGAdamVR" target="_blank" class="pill-link">
+                info
+            </a>
+        </div>
+
+        <!-- PROFILE & TITLE -->
         <div class="profile-container">
-            <img src="avatar.jpg" class="profile-img" alt="OGAdamVR Profile">
-            <h1><span id="typewriter">OGAdamVR</span><span class="cursor">|</span></h1>
+            <img src="avatar.jpg" class="profile-img" alt="OG Profile">
+            <h1><span id="typewriter">OG</span><span class="cursor">|</span></h1>
+            <a id="custom-discord-link" href="https://discord.gg/7HydhTwehm" target="_blank" class="custom-link">
+                discord.gg/7HydhTwehm
+            </a>
         </div>
 
         <!-- MAIN HOME PAGE -->
         <div id="home" class="page active">
-            <div class="card" onclick="openPage('fangame')">
-                <h3>Fangame modding</h3>
-                <p>Mods, menus, and tools for VR fangames</p>
+            <div class="card" onclick="openPage('games')">
+                <h3>Games</h3>
+                <p>All games and VR modding targets</p>
             </div>
 
-            <div class="card" onclick="openPage('standalone')">
-                <h3>Standalone mods</h3>
-                <p>Custom mods for standalone VR</p>
+            <div class="card" onclick="openPage('settings')">
+                <h3>Settings</h3>
+                <p>Hub preferences and quick links</p>
             </div>
 
-            <div class="card" onclick="openPage('libs')">
-                <h3>Lib files</h3>
-                <p>Library files and custom binaries</p>
+            <div class="card" onclick="openPage('smart-scores')">
+                <h3>Smart Scores</h3>
+                <p>Scoreboards and performance links</p>
             </div>
 
-            <div class="card" onclick="openPage('adb')">
-                <h3>ADB modding</h3>
-                <p>ADB tools and modding scripts</p>
+            <div class="card" onclick="openPage('script-tools')">
+                <h3>Script Tools</h3>
+                <p>Scripts, ADB tools, lib files, and root utilities</p>
             </div>
 
             <div class="card" onclick="openPage('discords')">
-                <h3>Modding discords</h3>
+                <h3>Discords</h3>
                 <p>Community and modding Discord servers</p>
             </div>
 
-            <div class="card" onclick="openPage('root')">
-                <h3>ROOT tools</h3>
-                <p>Root utility packages and links</p>
-            </div>
-
-            <div class="card" onclick="openPage('site-credits')">
+            <div class="card" onclick="openPage('credits')">
                 <h3>Credits</h3>
                 <p>Site developers and contributors</p>
             </div>
         </div>
 
-        <!-- SUB PAGE: CREDITS -->
-        <div id="site-credits" class="page">
-            <button class="back-btn" onclick="openPage('home')">← Back to Main Menu</button>
-
-            <div class="card info-card">
-                <h3>dev</h3>
-                <p>gemini ai</p>
-            </div>
-
-            <div class="card info-card">
-                <h3>prompt giver</h3>
-                <p>OGAdamVR</p>
-            </div>
-        </div>
-
-        <!-- SUB PAGE: FANGAME MODDING -->
-        <div id="fangame" class="page">
-            <button class="back-btn" onclick="openPage('home')">← Back to Main Menu</button>
+        <!-- SUB PAGE: GAMES -->
+        <div id="games" class="page">
+            <button class="back-btn" onclick="openPage('home')">← Back</button>
 
             <a href="https://www.mediafire.com/file/64ixuew97vk1lky/APK_Toolkit_v1.7_by_0xd00d.zip/file" target="_blank" class="card">
-                <h3>apk toolkit</h3>
-                <p>Click to open external link</p>
+                <h3>APK Toolkit</h3>
+                <p>Open APK Toolkit link</p>
             </a>
             <a href="everything.exe" download class="card download-card">
-                <h3>everything manager</h3>
+                <h3>Everything Manager</h3>
                 <p>Direct download package file</p>
             </a>
-        </div>
-
-        <!-- SUB PAGE: STANDALONE MODS -->
-        <div id="standalone" class="page">
-            <button class="back-btn" onclick="openPage('home')">← Back to Main Menu</button>
-            
             <a href="https://example.com" target="_blank" class="card">
-                <h3>Standalone Mod #1</h3>
-                <p>Click to visit link 1</p>
+                <h3>Game #1</h3>
+                <p>Open game link #1</p>
             </a>
             <a href="https://example.com" target="_blank" class="card">
-                <h3>Standalone Mod #2</h3>
-                <p>Click to visit link 2</p>
+                <h3>Game #2</h3>
+                <p>Open game link #2</p>
             </a>
             <a href="https://example.com" target="_blank" class="card">
-                <h3>Standalone Mod #3</h3>
-                <p>Click to visit link 3</p>
+                <h3>Game #3</h3>
+                <p>Open game link #3</p>
             </a>
         </div>
 
-        <!-- SUB PAGE: LIB FILES -->
-        <div id="libs" class="page">
-            <button class="back-btn" onclick="openPage('home')">← Back to Main Menu</button>
+        <!-- SUB PAGE: SETTINGS -->
+        <div id="settings" class="page">
+            <button class="back-btn" onclick="openPage('home')">← Back</button>
+
+            <div class="card info-card">
+                <h3>Audio Track</h3>
+                <p>Uses audio.mp3 in your repository root</p>
+            </div>
+            <div class="card info-card">
+                <h3>Visual FX</h3>
+                <p>Yellow lightning, shooting stars, and dotted cursor trail active</p>
+            </div>
+        </div>
+
+        <!-- SUB PAGE: SMART SCORES -->
+        <div id="smart-scores" class="page">
+            <button class="back-btn" onclick="openPage('home')">← Back</button>
+
+            <a href="https://example.com" target="_blank" class="card">
+                <h3>Smart Scores Board</h3>
+                <p>Open Smart Scores link</p>
+            </a>
+        </div>
+
+        <!-- SUB PAGE: SCRIPT TOOLS -->
+        <div id="script-tools" class="page">
+            <button class="back-btn" onclick="openPage('home')">← Back</button>
 
             <a href="https://www.mediafire.com/file/18skx0xnom6jobn/mt-manager-2-26-8.apk/file" target="_blank" class="card">
-                <h3>mt manager</h3>
-                <p>Click to visit site</p>
+                <h3>MT Manager</h3>
+                <p>Open MT Manager link</p>
             </a>
             <a href="mods.zip" download class="card download-card">
-                <h3>libs and scripts</h3>
-                <p>Direct download file</p>
+                <h3>Libs and Scripts</h3>
+                <p>Direct download archive</p>
             </a>
-        </div>
-
-        <!-- SUB PAGE: ADB MODDING -->
-        <div id="adb" class="page">
-            <button class="back-btn" onclick="openPage('home')">← Back to Main Menu</button>
-
             <a href="https://github.com/petermg/TheOcularMigraineMCP" target="_blank" class="card">
                 <h3>OcularMigraneMCP</h3>
-                <p>Click to visit link 1</p>
+                <p>Open ADB tool link #1</p>
             </a>
             <a href="https://github.com/Lumince/singularity/releases" target="_blank" class="card">
-                <h3>singularity root</h3>
-                <p>Click to visit link 2</p>
+                <h3>Singularity Root</h3>
+                <p>Open ADB / Root tool link</p>
             </a>
             <a href="https://www.mediafire.com/file/do6yhwavzqqneye/Lightning+Launcher_10.0.1.apk/file" target="_blank" class="card">
-                <h3>lightning luancher</h3>
-                <p>Click to visit link 3</p>
+                <h3>Lightning Launcher</h3>
+                <p>Open ADB tool link #3</p>
+            </a>
+            <a href="https://www.mediafire.com/file/t81yrf4rjs2hwk5/Ion+Cannon.exe/file" target="_blank" class="card">
+                <h3>Ion Cannon</h3>
+                <p>Open root tool link #2</p>
             </a>
         </div>
 
-        <!-- SUB PAGE: MODDING DISCORDS -->
+        <!-- SUB PAGE: DISCORDS -->
         <div id="discords" class="page">
-            <button class="back-btn" onclick="openPage('home')">← Back to Main Menu</button>
+            <button class="back-btn" onclick="openPage('home')">← Back</button>
 
             <a href="https://discord.gg/7HydhTwehm" target="_blank" class="card">
                 <h3>My Server</h3>
@@ -374,137 +429,280 @@
             </a>
         </div>
 
-        <!-- SUB PAGE: ROOT TOOLS -->
-        <div id="root" class="page">
-            <button class="back-btn" onclick="openPage('home')">← Back to Main Menu</button>
+        <!-- SUB PAGE: CREDITS -->
+        <div id="credits" class="page">
+            <button class="back-btn" onclick="openPage('home')">← Back</button>
 
-            <a href="https://github.com/Lumince/singularity/releases" target="_blank" class="card">
-                <h3>singularity</h3>
-                <p>Click to open root link 1</p>
-            </a>
-            <a href="https://www.mediafire.com/file/t81yrf4rjs2hwk5/Ion+Cannon.exe/file" target="_blank" class="card">
-                <h3>Ion Cannon</h3>
-                <p>Click to open root link 2</p>
-            </a>
+            <div class="card info-card">
+                <h3>dev</h3>
+                <p>gemini ai</p>
+            </div>
+            <div class="card info-card">
+                <h3>prompt giver</h3>
+                <p>OGAdamVR</p>
+            </div>
         </div>
     </div>
 
-    <!-- JavaScript Navigation, Typewriter, Audio & Lightning -->
     <script>
-        // Enter Screen Handler (Automatically plays audio on click)
-        function enterSite() {
-            const overlay = document.getElementById('enter-overlay');
-            overlay.classList.add('hidden');
+        // --- EASY CUSTOMIZATION SETTINGS ---
+        const TYPEWRITER_WORDS = ["OG", "Modding Hub"];
+        const CUSTOM_LINK_URL = "https://discord.gg/7HydhTwehm";
+        const CUSTOM_LINK_TEXT = "discord.gg/7HydhTwehm";
+        const YOUTUBE_URL = "https://www.youtube.com/channel/UCW6W8m7ZY_u64Zy1r8krfIg";
+        const YOUTUBE_VIEWS_TEXT = "1,531 views";
+        const INFO_GITHUB_URL = "https://github.com/OGAdamVR";
 
-            const audio = document.getElementById('bg-audio');
-            audio.play().catch(e => {
-                console.log('Audio playback blocked:', e);
-            });
+        document.getElementById("custom-discord-link").href = CUSTOM_LINK_URL;
+        document.getElementById("custom-discord-link").textContent = CUSTOM_LINK_TEXT;
+        document.getElementById("yt-link").href = YOUTUBE_URL;
+        document.getElementById("yt-views").textContent = YOUTUBE_VIEWS_TEXT;
+        document.getElementById("info-link").href = INFO_GITHUB_URL;
+
+        // --- AUDIO & CLICK TO ENTER ---
+        const audio = document.getElementById("bg-audio");
+        const musicBtn = document.getElementById("music-btn");
+        const volumeSlider = document.getElementById("volume-slider");
+        audio.volume = parseFloat(volumeSlider.value);
+
+        function updateMusicButton() {
+            musicBtn.textContent = audio.paused ? "music off" : "music on";
         }
 
-        // Page Navigation Logic
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play().then(updateMusicButton).catch(() => updateMusicButton());
+            } else {
+                audio.pause();
+                updateMusicButton();
+            }
+        }
+
+        function setVolume(val) {
+            audio.volume = parseFloat(val);
+        }
+
+        let entering = false;
+        function handleEnterClick() {
+            if (entering) return;
+            entering = true;
+
+            const overlay = document.getElementById("enter-overlay");
+            const enterText = document.getElementById("enter-text");
+            enterText.classList.add("pulse-enter");
+
+            // Trigger out -> in -> out expanding ring pulse at center
+            spawnOutInOutPulse(window.innerWidth / 2, window.innerHeight / 2);
+
+            audio.play().then(updateMusicButton).catch(() => updateMusicButton());
+
+            setTimeout(() => {
+                overlay.classList.add("hidden");
+            }, 420);
+        }
+
+        // --- PAGE NAVIGATION ---
         function openPage(pageId) {
-            const pages = document.querySelectorAll('.page');
-            pages.forEach(page => page.classList.remove('active'));
-            document.getElementById(pageId).classList.add('active');
+            document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+            document.getElementById(pageId).classList.add("active");
             window.scrollTo(0, 0);
         }
 
-        // Typewriter Effect
-        const words = ["OGAdamVR", "Modding Hub"];
+        // --- TYPEWRITER HEADER ---
+        const typewriterEl = document.getElementById("typewriter");
         let wordIndex = 0;
-        let charIndex = words[0].length;
+        let charIndex = TYPEWRITER_WORDS[0].length;
         let isDeleting = true;
-        const typewriterEl = document.getElementById('typewriter');
 
-        function typeEffect() {
-            const currentWord = words[wordIndex];
-
+        function runTypewriter() {
+            const word = TYPEWRITER_WORDS[wordIndex];
             if (isDeleting) {
-                typewriterEl.textContent = currentWord.substring(0, charIndex - 1);
                 charIndex--;
+                typewriterEl.textContent = word.substring(0, charIndex);
             } else {
-                typewriterEl.textContent = currentWord.substring(0, charIndex + 1);
                 charIndex++;
+                typewriterEl.textContent = word.substring(0, charIndex);
             }
 
-            let speed = isDeleting ? 90 : 130;
-
-            if (!isDeleting && charIndex === currentWord.length) {
-                speed = 2200;
+            let delay = isDeleting ? 95 : 135;
+            if (!isDeleting && charIndex === word.length) {
+                delay = 2000;
                 isDeleting = true;
             } else if (isDeleting && charIndex === 0) {
                 isDeleting = false;
-                wordIndex = (wordIndex + 1) % words.length;
-                speed = 400;
+                wordIndex = (wordIndex + 1) % TYPEWRITER_WORDS.length;
+                delay = 350;
             }
-
-            setTimeout(typeEffect, speed);
+            setTimeout(runTypewriter, delay);
         }
-        setTimeout(typeEffect, 2000);
+        setTimeout(runTypewriter, 1800);
 
-        // Animated Lightning Generator
-        const canvas = document.getElementById('lightning-canvas');
-        const ctx = canvas.getContext('2d');
-        let bolts = [];
+        // --- POINTER PUSH EFFECT ON CARDS ---
+        document.addEventListener("mousemove", (e) => {
+            document.querySelectorAll(".page.active .card").forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const dx = e.clientX - cx;
+                const dy = e.clientY - cy;
+                const dist = Math.hypot(dx, dy);
 
-        function resizeCanvas() {
+                if (dist < 180) {
+                    const strength = (180 - dist) / 180;
+                    const pushX = (-dx / (dist || 1)) * strength * 7;
+                    const pushY = (-dy / (dist || 1)) * strength * 5;
+                    card.style.setProperty("--push-x", `${pushX.toFixed(1)}px`);
+                    card.style.setProperty("--push-y", `${pushY.toFixed(1)}px`);
+                } else {
+                    card.style.setProperty("--push-x", "0px");
+                    card.style.setProperty("--push-y", "0px");
+                }
+            });
+        });
+
+        // --- CANVAS FX: YELLOW LIGHTNING + SHOOTING STARS + DOTTED TRAIL + CLICK PULSE ---
+        const canvas = document.getElementById("fx-canvas");
+        const ctx = canvas.getContext("2d");
+
+        function resizeFx() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
         }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+        window.addEventListener("resize", resizeFx);
+        resizeFx();
 
-        function createLightning() {
+        const bolts = [];
+        const stars = [];
+        const trailDots = [];
+        const clickPulses = [];
+
+        function spawnLightning() {
             const startX = Math.random() * canvas.width;
-            const startY = 0;
-            let currentX = startX;
-            let currentY = startY;
-            const segments = [];
+            let x = startX;
+            let y = 0;
+            const segs = [];
+            const maxY = canvas.height * (0.35 + Math.random() * 0.45);
 
-            while (currentY < canvas.height * (0.4 + Math.random() * 0.4)) {
-                const nextX = currentX + (Math.random() - 0.5) * 60;
-                const nextY = currentY + Math.random() * 25 + 10;
-                segments.push({ x1: currentX, y1: currentY, x2: nextX, y2: nextY });
-                currentX = nextX;
-                currentY = nextY;
+            while (y < maxY) {
+                const nx = x + (Math.random() - 0.5) * 65;
+                const ny = y + 12 + Math.random() * 24;
+                segs.push({ x1: x, y1: y, x2: nx, y2: ny });
+                x = nx;
+                y = ny;
             }
-
-            bolts.push({ segments: segments, alpha: 1.0 });
+            bolts.push({ segs, alpha: 1 });
         }
 
-        function drawLightning() {
+        function spawnShootingStar() {
+            stars.push({
+                x: Math.random() * canvas.width * 0.8,
+                y: Math.random() * canvas.height * 0.45,
+                vx: 6 + Math.random() * 6,
+                vy: 3 + Math.random() * 4,
+                len: 45 + Math.random() * 45,
+                alpha: 1
+            });
+        }
+
+        function spawnOutInOutPulse(x, y) {
+            // Three-stage out -> in -> out pulse ring
+            clickPulses.push({ x, y, phase: "out1", r: 10, alpha: 0.95 });
+        }
+
+        window.addEventListener("mousemove", (e) => {
+            trailDots.push({ x: e.clientX, y: e.clientY, alpha: 0.9, r: 3 });
+        });
+
+        window.addEventListener("click", (e) => {
+            spawnOutInOutPulse(e.clientX, e.clientY);
+        });
+
+        function renderFx() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+            if (Math.random() < 0.022) spawnLightning();
+            if (Math.random() < 0.015) spawnShootingStar();
+
+            // Yellow lightning bolts
             for (let i = bolts.length - 1; i >= 0; i--) {
-                const bolt = bolts[i];
+                const b = bolts[i];
                 ctx.beginPath();
-                ctx.strokeStyle = `rgba(56, 189, 248, ${bolt.alpha})`;
+                ctx.strokeStyle = `rgba(250, 204, 21, ${b.alpha})`;
                 ctx.lineWidth = 2;
-                ctx.shadowBlur = 15;
-                ctx.shadowColor = '#00a2ff';
-
-                bolt.segments.forEach(seg => {
-                    ctx.moveTo(seg.x1, seg.y1);
-                    ctx.lineTo(seg.x2, seg.y2);
-                });
-
+                ctx.shadowBlur = 14;
+                ctx.shadowColor = "#facc15";
+                for (const s of b.segs) {
+                    ctx.moveTo(s.x1, s.y1);
+                    ctx.lineTo(s.x2, s.y2);
+                }
                 ctx.stroke();
-                bolt.alpha -= 0.05;
+                b.alpha -= 0.045;
+                if (b.alpha <= 0) bolts.splice(i, 1);
+            }
 
-                if (bolt.alpha <= 0) {
-                    bolts.splice(i, 1);
+            // Shooting stars
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = "#fde047";
+            for (let i = stars.length - 1; i >= 0; i--) {
+                const st = stars[i];
+                ctx.beginPath();
+                ctx.strokeStyle = `rgba(254, 240, 138, ${st.alpha})`;
+                ctx.lineWidth = 2;
+                ctx.moveTo(st.x, st.y);
+                ctx.lineTo(st.x - st.len, st.y - st.len * 0.5);
+                ctx.stroke();
+
+                st.x += st.vx;
+                st.y += st.vy;
+                st.alpha -= 0.02;
+                if (st.alpha <= 0 || st.x > canvas.width || st.y > canvas.height) {
+                    stars.splice(i, 1);
                 }
             }
 
-            if (Math.random() < 0.025) {
-                createLightning();
+            // Dotted cursor trail
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = "#facc15";
+            for (let i = trailDots.length - 1; i >= 0; i--) {
+                const d = trailDots[i];
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(250, 204, 21, ${d.alpha})`;
+                ctx.fill();
+
+                d.alpha -= 0.04;
+                d.r *= 0.96;
+                if (d.alpha <= 0 || d.r < 0.5) {
+                    trailDots.splice(i, 1);
+                }
             }
 
-            requestAnimationFrame(drawLightning);
-        }
-        drawLightning();
-    </script>
+            // Click out -> in -> out ring pulse
+            for (let i = clickPulses.length - 1; i >= 0; i--) {
+                const p = clickPulses[i];
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(250, 204, 21, ${p.alpha})`;
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
 
+                if (p.phase === "out1") {
+                    p.r += 4.5;
+                    if (p.r >= 58) p.phase = "in";
+                } else if (p.phase === "in") {
+                    p.r -= 3.5;
+                    if (p.r <= 24) p.phase = "out2";
+                } else {
+                    p.r += 5.5;
+                    p.alpha -= 0.045;
+                }
+
+                if (p.alpha <= 0) clickPulses.splice(i, 1);
+            }
+
+            requestAnimationFrame(renderFx);
+        }
+        renderFx();
+    </script>
 </body>
 </html>
