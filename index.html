@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OG</title>
+    <title>OG Adam VR</title>
     <style>
         * {
             box-sizing: border-box;
@@ -33,11 +33,11 @@
             z-index: 0;
         }
 
-        /* Click to Enter Overlay (Slightly transparent background, no circle) */
+        /* Click to Enter Overlay */
         #enter-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(5, 5, 3, 0.72);
+            background: rgba(3, 3, 2, 0.86);
             backdrop-filter: blur(4px);
             z-index: 9999;
             display: flex;
@@ -51,16 +51,26 @@
             visibility: hidden;
             pointer-events: none;
         }
-        .enter-label {
-            font-size: 28px;
+        .enter-pill {
+            padding: 14px 44px;
+            border-radius: 999px;
+            border: 2px solid #facc15;
+            background: rgba(20, 17, 6, 0.75);
+            color: #facc15;
+            font-size: 20px;
             font-weight: 800;
             letter-spacing: 3px;
-            color: #facc15;
             text-transform: uppercase;
-            text-shadow: 0 0 18px rgba(250, 204, 21, 0.75);
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.45), inset 0 0 12px rgba(250, 204, 21, 0.25);
             user-select: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
         }
-        .enter-label.pulse-enter {
+        .enter-pill:hover {
+            transform: scale(1.04);
+            background: rgba(250, 204, 21, 0.14);
+            box-shadow: 0 0 26px rgba(250, 204, 21, 0.7), inset 0 0 16px rgba(250, 204, 21, 0.35);
+        }
+        .enter-pill.pulse-enter {
             animation: enterOutInOut 0.55s ease forwards;
         }
         @keyframes enterOutInOut {
@@ -76,9 +86,10 @@
             z-index: 1;
             max-width: 540px;
             margin: 0 auto;
+            padding-bottom: 70px;
         }
 
-        /* Top Bar: YouTube, Audio + Volume, Info */
+        /* Top Bar: YouTube, Info */
         .top-bar {
             display: flex;
             flex-wrap: wrap;
@@ -107,19 +118,51 @@
             background: rgba(250, 204, 21, 0.16);
             box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
         }
-        .volume-wrap {
+
+        /* Bottom Corner Music Control with Hover Volume Slider */
+        .bottom-music-wrap {
+            position: fixed;
+            bottom: 18px;
+            left: 20px;
+            z-index: 50;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            background: rgba(20, 17, 6, 0.85);
-            border: 1px solid rgba(250, 204, 21, 0.35);
+            gap: 8px;
+            background: rgba(18, 15, 6, 0.9);
+            border: 1px solid rgba(250, 204, 21, 0.45);
             border-radius: 999px;
-            padding: 6px 12px;
-            font-size: 12px;
-            color: #fde047;
+            padding: 7px 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
-        .volume-wrap input[type="range"] {
-            width: 75px;
+        .bottom-music-wrap:hover {
+            border-color: #facc15;
+            box-shadow: 0 0 16px rgba(250, 204, 21, 0.35);
+        }
+        .music-toggle-btn {
+            background: transparent;
+            border: none;
+            color: #facc15;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0;
+        }
+        .hover-volume {
+            width: 0;
+            opacity: 0;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            transition: width 0.25s ease, opacity 0.25s ease;
+        }
+        .bottom-music-wrap:hover .hover-volume,
+        .bottom-music-wrap:focus-within .hover-volume {
+            width: 86px;
+            opacity: 1;
+        }
+        .hover-volume input[type="range"] {
+            width: 82px;
             accent-color: #facc15;
             cursor: pointer;
         }
@@ -249,7 +292,7 @@
 
     <!-- CLICK TO ENTER OVERLAY -->
     <div id="enter-overlay" onclick="handleEnterClick()">
-        <div id="enter-text" class="enter-label">click to enter</div>
+        <div id="enter-pill" class="enter-pill">CLICK TO ENTER</div>
     </div>
 
     <!-- FX CANVAS (Yellow Lightning, Shooting Stars, Dotted Cursor Trail, Click Pulse) -->
@@ -258,29 +301,30 @@
     <!-- BACKGROUND AUDIO -->
     <audio id="bg-audio" src="audio.mp3" loop></audio>
 
+    <!-- BOTTOM CORNER MUSIC CONTROL + HOVER VOLUME -->
+    <div class="bottom-music-wrap">
+        <button id="music-btn" class="music-toggle-btn" onclick="toggleMusic()">music off</button>
+        <div class="hover-volume">
+            <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.7" oninput="setVolume(this.value)" title="Volume">
+        </div>
+    </div>
+
     <div class="main-content">
-        <!-- TOP CONTROLS: YouTube + Views, Music Toggle + Volume, Info -> GitHub -->
+        <!-- TOP CONTROLS: YouTube + Views, Info -> GitHub -->
         <div class="top-bar">
             <a id="yt-link" href="https://www.youtube.com/channel/UCW6W8m7ZY_u64Zy1r8krfIg" target="_blank" class="pill-link">
                 YouTube • <span id="yt-views">1,531 views</span>
             </a>
 
-            <button id="music-btn" class="pill-btn" onclick="toggleMusic()">music off</button>
-
-            <div class="volume-wrap">
-                <span>vol</span>
-                <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.7" oninput="setVolume(this.value)">
-            </div>
-
-            <a id="info-link" href="https://github.com/OGAdamVR" target="_blank" class="pill-link">
+            <a id="info-link" href="https://github.com/OG Adam VR" target="_blank" class="pill-link">
                 info
             </a>
         </div>
 
         <!-- PROFILE & TITLE -->
         <div class="profile-container">
-            <img src="avatar.jpg" class="profile-img" alt="OG Profile">
-            <h1><span id="typewriter">OG</span><span class="cursor">|</span></h1>
+            <img src="avatar.jpg" class="profile-img" alt="OG Adam VR Profile">
+            <h1><span id="typewriter"></span><span class="cursor">|</span></h1>
             <a id="custom-discord-link" href="https://discord.gg/7HydhTwehm" target="_blank" class="custom-link">
                 discord.gg/7HydhTwehm
             </a>
@@ -439,14 +483,14 @@
             </div>
             <div class="card info-card">
                 <h3>prompt giver</h3>
-                <p>OGAdamVR</p>
+                <p>OG Adam VR</p>
             </div>
         </div>
     </div>
 
     <script>
         // --- EASY CUSTOMIZATION SETTINGS ---
-        const TYPEWRITER_WORDS = ["OG", "Modding Hub"];
+        const TYPEWRITER_WORDS = ["OG Adam VR", "Modding Hub"];
         const CUSTOM_LINK_URL = "https://discord.gg/7HydhTwehm";
         const CUSTOM_LINK_TEXT = "discord.gg/7HydhTwehm";
         const YOUTUBE_URL = "https://www.youtube.com/channel/UCW6W8m7ZY_u64Zy1r8krfIg";
@@ -482,37 +526,33 @@
             audio.volume = parseFloat(val);
         }
 
-        let entering = false;
-        function handleEnterClick() {
-            if (entering) return;
-            entering = true;
-
-            const overlay = document.getElementById("enter-overlay");
-            const enterText = document.getElementById("enter-text");
-            enterText.classList.add("pulse-enter");
-
-            // Trigger out -> in -> out expanding ring pulse at center
-            spawnOutInOutPulse(window.innerWidth / 2, window.innerHeight / 2);
-
-            audio.play().then(updateMusicButton).catch(() => updateMusicButton());
-
-            setTimeout(() => {
-                overlay.classList.add("hidden");
-            }, 420);
-        }
-
-        // --- PAGE NAVIGATION ---
-        function openPage(pageId) {
-            document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-            document.getElementById(pageId).classList.add("active");
-            window.scrollTo(0, 0);
-        }
-
         // --- TYPEWRITER HEADER ---
         const typewriterEl = document.getElementById("typewriter");
         let wordIndex = 0;
-        let charIndex = TYPEWRITER_WORDS[0].length;
-        let isDeleting = true;
+        let charIndex = 0;
+        let isDeleting = false;
+        let typewriterStarted = false;
+
+        function popUpName(targetWord) {
+            wordIndex = 0;
+            charIndex = 0;
+            isDeleting = false;
+            typewriterEl.textContent = "";
+
+            let i = 0;
+            function fastPop() {
+                if (i <= targetWord.length) {
+                    typewriterEl.textContent = targetWord.substring(0, i);
+                    i++;
+                    setTimeout(fastPop, 55);
+                } else {
+                    isDeleting = true;
+                    charIndex = targetWord.length;
+                    setTimeout(runTypewriter, 1600);
+                }
+            }
+            fastPop();
+        }
 
         function runTypewriter() {
             const word = TYPEWRITER_WORDS[wordIndex];
@@ -524,7 +564,7 @@
                 typewriterEl.textContent = word.substring(0, charIndex);
             }
 
-            let delay = isDeleting ? 95 : 135;
+            let delay = isDeleting ? 90 : 125;
             if (!isDeleting && charIndex === word.length) {
                 delay = 2000;
                 isDeleting = true;
@@ -535,7 +575,35 @@
             }
             setTimeout(runTypewriter, delay);
         }
-        setTimeout(runTypewriter, 1800);
+
+        let entering = false;
+        function handleEnterClick() {
+            if (entering) return;
+            entering = true;
+
+            const overlay = document.getElementById("enter-overlay");
+            const enterPill = document.getElementById("enter-pill");
+            enterPill.classList.add("pulse-enter");
+
+            spawnOutInOutPulse(window.innerWidth / 2, window.innerHeight / 2);
+
+            audio.play().then(updateMusicButton).catch(() => updateMusicButton());
+
+            setTimeout(() => {
+                overlay.classList.add("hidden");
+                if (!typewriterStarted) {
+                    typewriterStarted = true;
+                    popUpName("OG Adam VR");
+                }
+            }, 380);
+        }
+
+        // --- PAGE NAVIGATION ---
+        function openPage(pageId) {
+            document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+            document.getElementById(pageId).classList.add("active");
+            window.scrollTo(0, 0);
+        }
 
         // --- POINTER PUSH EFFECT ON CARDS ---
         document.addEventListener("mousemove", (e) => {
@@ -605,7 +673,6 @@
         }
 
         function spawnOutInOutPulse(x, y) {
-            // Three-stage out -> in -> out pulse ring
             clickPulses.push({ x, y, phase: "out1", r: 10, alpha: 0.95 });
         }
 
